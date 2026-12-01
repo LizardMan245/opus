@@ -227,7 +227,7 @@ art for a plugin's page. Its calls: [orbit3d.md](orbit3d.md); its example: `exam
 ### `uses` (repeatable, up to 12)
 
 ```
-uses      INPUT [shift | noshift] [fn | nofn] [with KEY]
+uses      INPUT [shift | noshift] [fn | nofn] [with KEY] [without KEY]
           [synth | drum | tape | mixer] [t1 | t2 | t3 | t4] [modal] "what it does"
 ```
 
@@ -270,7 +270,7 @@ each combination is, and what Opus's own plugins take.
 | `blue_push`, `green_push`, `white_push`, `orange_push` | an encoder's push |
 | `blue_turn`, `green_turn`, `white_turn`, `orange_turn` | an encoder's turn |
 | `keyboard` | the keyboard's note keys |
-| `fn_hold` | FN held alone, as the monitor and stock help use it (core 2.30) |
+| `fn_hold` | FN held alone, as stock help uses it (core 2.30) |
 
 `fn` and `help` are not inputs: FN (the help key) is the core's, used as a modifier; a plugin that acts on FN held
 alone declares `fn_hold` (core 2.30), so two such plugins never both draw over the page. Shift is not an input either.
@@ -290,10 +290,13 @@ The words after the input, in any order, narrow the control:
 `"what it does"`: in double quotes at the end of the line, 1-27 characters, shown on the controls page. Write it in
 lower case.
 
+`with KEY` takes the input only while KEY is held; `without KEY` (core 2.69) only while it is not (`play noshift
+without rec`: play, but not rec + play, which starts a take).
+
 Two controls clash when neither is `modal`, they have the same input, and for each of shift, FN, the held key, the
 screen and the page, either one of them leaves it open or both say the same. So `white_turn shift tape` and
-`white_turn noshift tape` do not clash; `white_turn shift tape` and `white_turn shift` do. Plugins load in file-name
-order; the later one is refused.
+`white_turn noshift tape` do not clash; `white_turn shift tape` and `white_turn shift` do; `play with rec` and `play`
+do, `play with rec` and `play without rec` do not. Plugins load in file-name order; the later one is refused.
 
 `uses none` is accepted and ignored.
 

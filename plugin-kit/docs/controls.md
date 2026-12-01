@@ -358,6 +358,8 @@ is open, so it never clashes with yours.
 | Bend | `orange_push shift synth modal` | swaps its row |
 | Bend | `white_push shift synth modal` | swap curve / up depth |
 | Bend | `orange_push shift synth modal` | swap speed / down depth |
+| Count-in | `play with rec over` | count in, then record |
+| Count-in | `stop modal` | end the count-in |
 | Dice | `white_push shift synth` | roll the dice |
 | Dice | `orange_push shift synth` | undo the last roll |
 | DX | `blue_turn synth modal` | the voice, on its page |
@@ -370,7 +372,7 @@ is open, so it never clashes with yours.
 | DX | `blue_turn fn synth modal` | T2 peak, T4 wave |
 | DX | `green_turn fn synth modal` | T2 hold, T4 sensitivity |
 | DX | `white_turn fn synth modal` | T4 key sync |
-| monitor | `fn_hold` | the figures |
+| monitor | `tempo fn` | the figures, on and off |
 | Outatime | `blue_turn shift synth t1` | spread: the arms detune |
 | Outatime | `green_turn shift synth t1` | tone |
 | Outatime | `white_turn shift synth t1` | flux: the ensemble |
@@ -379,16 +381,27 @@ is open, so it never clashes with yours.
 | Fx overdrive | `blue_push synth t3` | on T3: fx 1 or fx 2 |
 | Fx overdrive | `blue_push drum t3` | on T3: fx 1 or fx 2 |
 | Fx overdrive | `blue_push mixer t3` | on T3: fx 1 or fx 2 |
-| Play as pause | `play noshift over` | pause while the tape plays |
-| Play as pause | `stop noshift over` | to the start, playing on |
+| Play as pause | `play noshift without rec over` | pause while the tape plays |
+| Play as pause | `stop noshift without rec over` | to the start, playing on |
 | Preset tools | `orange_push modal` | name a saved preset |
 | Preset tools | `blue_turn modal` | naming: a letter |
 | Preset tools | `green_turn modal` | naming: a digit |
 | Preset tools | `white_turn modal` | naming: a symbol |
 | Preset tools | `orange_turn modal` | naming: backspace |
 | Preset tools | `white_push shift modal` | delete a saved preset |
+| Tape projects | `tape shift over` | tape page: save load clear |
+| Tape projects | `lift modal` | save; on a project: over it |
+| Tape projects | `drop modal` | load a project |
+| Tape projects | `split modal` | clear: the erase page |
+| Tape projects | `left modal` | back |
+| Tape projects | `blue_push modal` | open, tick |
+| Tape projects | `green_push modal` | taken on the page |
+| Tape projects | `white_push noshift modal` | load, cancel, forget |
+| Tape projects | `white_push shift modal` | delete a project |
+| Tape projects | `orange_push modal` | rename a project |
 | Scales and chords | `blue_push synth t1` | on T1: the scales page |
 | Scales and chords | `green_push synth t1` | on T1: the chords page |
+| sim | `orange_turn fn drum t1 modal` | the selected key's volume |
 | Stock help | `fn_hold` | the os's help |
 | Tape undo | `left noshift tape with tape` | undo |
 | Tape undo | `right noshift tape with tape` | redo |

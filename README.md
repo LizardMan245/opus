@@ -12,13 +12,17 @@ Halloween colour theme, and new in beta 4 an LFO matrix, SIM (a drum engine whos
 own help screen back, endless latch and preset tools (overwrite, rename and delete); beta 4.1 brings a chorus page
 that draws its voices and pitch bend on the plain arrows. **Beta 5 is the hardware update:** a MIDI keyboard, a flash
 drive or a mouse plugs straight into the OP-1, the whole OP-1 backs up to a flash drive, the battery is looked after
-and flash blocks written off too early come back. Tape undo, preset tools and Fx overdrive are part of Opus itself
-now. Beside the pack: the monitor, which shows what the OP-1 and every plugin cost while you hold FN, the bridge, an
+and flash blocks written off too early come back. **Beta 5.1** sends updates over the USB cable straight from the
+patcher page, and brings tape projects (the whole tape saved to a flash drive and loaded back), a count-in before a
+take and a volume for each of SIM's drum keys. Tape undo, preset tools, Fx overdrive and tape projects are part of
+Opus itself now. Beside the pack: the monitor, which shows what the OP-1 and every plugin cost (FN + the metronome
+key), the bridge, an
 alpha, which runs op1r's and Hundekraft's synths, effects and sequencers on Opus, Refined, Audivit's palette theme,
 and play as pause.
 
 - **The core:** make the update from your own stock firmware with the patcher at
-  **https://opus-op1.pages.dev/patcher/**. It runs in your browser and nothing is uploaded.
+  **https://opus-op1.pages.dev/patcher/**. It runs in your browser and nothing is uploaded. Already on beta 5? The
+  same page sends the update over the USB cable, in Chrome or Edge, and your OP-1 asks before it installs anything.
 - **The plugins:** the starter pack, each plugin on its own, the monitor and the bridge are in
   [Releases](https://github.com/LizardMan245/opus/releases).
 - **Your own plugins:** the [plugin kit](plugin-kit/) (GPL-3.0, with two additional terms: see Licence).
@@ -92,6 +96,8 @@ These ideas come from VST3, CLAP, Fabric, Forge, Harmony and Mixin: see [docs/de
 | `opus.triggerguard` | a worn key that fires twice plays once |
 | `opus.endlesslatch` | endless sequencer recording that stays on |
 | `opus.tapeundo` | tape undo and redo |
+| `opus.projects` | tape projects: the tape saved to a flash drive and loaded back (part of Opus) |
+| `opus.countin` | a count-in before a take |
 | `opus.zoom` | tape zoom |
 | `opus.playpause` | play as pause |
 | `opus.presettools` | overwrite save, rename and delete for your presets |
@@ -99,7 +105,7 @@ These ideas come from VST3, CLAP, Fabric, Forge, Harmony and Mixin: see [docs/de
 | `opus.splash` | your own start-up picture |
 | `opus.halloween` | colour theme |
 
-Outside the pack: `opus.monitor`, which shows what the OP-1 and every plugin cost while you hold FN, and
+Outside the pack: `opus.monitor`, which shows what the OP-1 and every plugin cost (FN + the metronome key), and
 `opus.bridge` (alpha), which runs op1r's `.op1p` and Hundekraft's `.knl` synths, effects and sequencers.
 Versions, keys, CPU and memory for each: https://opus-op1.pages.dev
 

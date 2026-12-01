@@ -211,19 +211,24 @@ def check_use(use):
     m = re.match(r'^([^"]*)"([^"]*)"$', use)
     words = m.group(1).split() if m else []
     if not m or not words or not m.group(2).strip():
-        raise PluginError(f'manifest: uses {use!r}: INPUT [shift|noshift] [fn|nofn] [with KEY] [SCREEN] [PAGE] [modal] '
-                          '"what it does"')
+        raise PluginError(f'manifest: uses {use!r}: INPUT [shift|noshift] [fn|nofn] [with KEY] [without KEY] [SCREEN] '
+                          '[PAGE] [modal] "what it does"')
     if words[0] in ('fn', 'help'):
         raise PluginError(f"manifest: uses {use!r}: fn is the core's: a uses line's modifier (INPUT fn ...)")
     if words[0] not in USE_INPUTS:
         raise PluginError(f'manifest: uses {use!r}: {words[0]!r} is no input ({", ".join(USE_INPUTS)})')
     rest = list(words[1:])
-    if 'with' in rest:
-        k = rest.index('with')
-        held = rest[k + 1] if k + 1 < len(rest) else ''
-        if held not in USE_INPUTS or held.endswith('_turn') or held == 'keyboard' or held == words[0]:
-            raise PluginError(f'manifest: uses {use!r}: with KEY (a key held: not a turn, the keyboard or the input)')
-        del rest[k:k + 2]
+    keys = {}
+    for word in ('with', 'without'):
+        if word in rest:
+            k = rest.index(word)
+            held = rest[k + 1] if k + 1 < len(rest) else ''
+            if held not in USE_INPUTS or held.endswith('_turn') or held == 'keyboard' or held == words[0]:
+                raise PluginError(f'manifest: uses {use!r}: {word} KEY (a key: not a turn, the keyboard or the input)')
+            keys[word] = held
+            del rest[k:k + 2]
+    if keys.get('with') and keys.get('with') == keys.get('without'):
+        raise PluginError(f'manifest: uses {use!r}: with and without the same key')
     allowed = ('shift', 'noshift', 'fn', 'nofn', 'modal') + USE_SCREENS + USE_PAGES
     allowed += ('over',)
     for w in rest:
@@ -239,7 +244,7 @@ def _run(cmd):
         raise PluginError(f'{os.path.basename(cmd[0])} failed:\n{p.stdout}{p.stderr}')
     return p.stdout
 
-def compile_sources(tc, src_dir, out_dir):
+def compile_sources(tc, src_dir, out_dir, defines=()):
 
     import fwheader
     if os.path.isfile(fwheader.FUNCTIONS):
@@ -251,8 +256,8 @@ def compile_sources(tc, src_dir, out_dir):
     objs = []
     for f in sources:
         obj = os.path.join(out_dir, f + '.o')
-        _run([tool(tc, 'gcc')] + CFLAGS + ['-fno-common', '-I', out_dir, '-I', SDK, '-I', src_dir, '-c', '-o', obj,
-                                           os.path.join(src_dir, f)])
+        _run([tool(tc, 'gcc')] + CFLAGS + ['-D' + d for d in defines] +
+             ['-fno-common', '-I', out_dir, '-I', SDK, '-I', src_dir, '-c', '-o', obj, os.path.join(src_dir, f)])
         objs.append(obj)
     return objs
 
@@ -418,7 +423,7 @@ def cpu_from(src_dir, report_path, name='cpu'):
         f.write('\n'.join(lines) + '\n')
     return found
 
-def build(src_dir, out_path, tc=None, work=None):
+def build(src_dir, out_path, tc=None, work=None, defines=()):
 
     tc = toolchain(tc)
     with open(os.path.join(src_dir, 'manifest.txt'), encoding='utf-8') as f:
@@ -428,7 +433,7 @@ def build(src_dir, out_path, tc=None, work=None):
         return build_code_free(out_path, man, author_text)
     work = work or os.path.splitext(out_path)[0] + '.build'
     os.makedirs(work, exist_ok=True)
-    objs = compile_sources(tc, src_dir, work)
+    objs = compile_sources(tc, src_dir, work, defines)
     ways = ways_back(tc, objs, read_places(man.get('place', [])))
     if ways:
         ways_s = os.path.join(work, '_ways.s')
@@ -739,13 +744,17 @@ def _uses(lines):
         if held:
             k = words.index('with')
             words = words[:k] + words[k + 2:]
+        unheld = words[words.index('without') + 1] if 'without' in words[1:-1] else ''
+        if unheld:
+            k = words.index('without')
+            words = words[:k] + words[k + 2:]
         shift = 1 if 'shift' in words else 2 if 'noshift' in words else 0
         screen = next((USE_SCREENS.index(w) + 1 for w in words[1:] if w in USE_SCREENS), 0)
         fn = 1 if 'fn' in words[1:] else 2 if 'nofn' in words else 0
         page = next((USE_PAGES.index(w) + 1 for w in words[1:] if w in USE_PAGES), 0)
         over = False
         over = 'over' in words[1:]
-        out.append((words[0], shift, screen, 'modal' in words, fn, held, page, over))
+        out.append((words[0], shift, screen, 'modal' in words, fn, held, page, over, unheld))
     return out
 
 def os_use(u, table):
@@ -855,6 +864,7 @@ def check_set(paths, ldr=LDR, core=CORE):
             for x in f['uses']:
                 for y in g['uses']:
                     if x[3] or y[3] or x[0] != y[0] or (x[5] and y[5] and x[5] != y[5]) or (x[1] and y[1] and x[1] != y[1]) or \
+                            (x[5] and x[5] == y[8]) or (y[5] and y[5] == x[8]) or \
                             (x[4] and y[4] and x[4] != y[4]) or (x[2] and y[2] and x[2] != y[2]) or \
                             (x[6] and y[6] and x[6] != y[6]) or \
                             (x[6] and x[6] == y[6] and own_page(f, x[6]) and own_page(g, y[6])):

@@ -126,7 +126,9 @@ void opus_skip_dry_input(void);
  * the screen (from its key handler: page >= 0 opens or switches, -1 closes) and draws it with the opus_page_* names
  * in its draw handler (the display thread); while it shows, the four turns go to its knob handler (encoder 1-4,
  * steps in detents; the OS sees none), the notes, shift, left and right, the transport, FN and the pushes pass on
- * (a push is the plugin's own to switch or close with), any other key closes it and goes on. The menu comes first. */
+ * (a push is the plugin's own to switch or close with), any other key closes it and goes on, unless the plugin's own
+ * uses lines take it (core 2.70: a `modal` key on its page, opus.projects' lift, drop and split): then the page stays
+ * and the plugin's key handler gets the key. The menu comes first. */
 void opus_on_quick(struct opl_self *self, void (*draw)(int page), int (*knob)(int page, int encoder, int steps));
 void opus_quick_show(struct opl_self *self, int page);
 int opus_quick_page(struct opl_self *self);              /* the page showing, -1 when none of this plugin's */
@@ -786,6 +788,16 @@ int opus_drum_select_key(int key);
  * no files, fast; its time is charged to the plugin. One handler a plugin (a second call replaces the first);
  * from opl_init. */
 void opus_on_line_input(struct opl_self *self, void (*fn)(int *stereo, unsigned frames));
+/* The input as the codec sends it, whichever of its sources the input menu picks (core 2.69): fn gets the same 64
+ * frames as opus_on_line_input's handler (left then right a frame, each sample in a word's top 24 bits), and source,
+ * the one it is: OPUS_INPUT_MIC (the built-in mic), OPUS_INPUT_LINE (the line input) or OPUS_INPUT_RADIO (the FM
+ * radio). It runs after the line input's handlers, so it sees what the OS sums, and what it leaves is summed. Not
+ * called for USB audio or what-you-hear (the master out: opus_on_post_master). The audio block's rules; one handler a
+ * plugin (a second call replaces the first); from opl_init. */
+#define OPUS_INPUT_MIC      0
+#define OPUS_INPUT_LINE     1
+#define OPUS_INPUT_RADIO    2
+void opus_on_input(struct opl_self *self, void (*fn)(int *stereo, unsigned frames, int source));
 /* The current sound's knobs for a page, and 1 when it is an engine's: since core 2.8 as opus_engine_live (the LFO in
  * while a note sounds), so every value a page shows follows the modulation as the stock screens' do; core 2.3-2.7 gave
  * the stored knobs. Any thread. */

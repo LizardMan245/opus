@@ -157,6 +157,7 @@ Most of the API is in core 2.0. These came later; set `core` to the highest vers
 | 2.66 | the layers: `opus_on_draw`, a plugin's drawing on a named layer; `OPUS_LAYER_MARKS` under the OS's popups; two on one layer by priority, then id; the toast queue, `opus_toast`, `opus_toast_cancel` |
 | 2.67 | a plugin built for 2.67 gets the keys and turns its `uses` lines match (and their releases); the `uses` words `list` and `over` ([controls.md](controls.md)); `opus_modal`; `opus_on_pointer`: a mouse's arrow on what the plugin draws |
 | 2.68 | the arrow on a plugin's own page: `opus_on_pointer` asked there, `OPUS_POINTER_ENCODER`, `OPUS_POINTER_TAKEN` |
+| 2.69 | `opus_on_input`: the input whichever of the codec's sources it is (the mic, the line input, the radio), the source given with it |
 
 A number missing from the table holds no public call: the core's own changes, or calls that are not public.
 
@@ -639,6 +640,21 @@ replaces the first); register it in `opl_init`. The audio block's rules apply, a
 For example a sync input on one side of the cable: read both sides to find the pulses, then zero that side so the
 clicks are not heard or recorded.
 
+```c
+#define OPUS_INPUT_MIC      0
+#define OPUS_INPUT_LINE     1
+#define OPUS_INPUT_RADIO    2
+void opus_on_input(struct opl_self *self, void (*fn)(int *stereo, unsigned frames, int source));
+```
+
+The input whichever source the input menu picks, as the codec sends it (core 2.69): the built-in mic
+(`OPUS_INPUT_MIC`), the line input (`OPUS_INPUT_LINE`) or the FM radio (`OPUS_INPUT_RADIO`), given in `source`. The
+same block as `opus_on_line_input`'s, in the same place: `frames` (64) frames of left and right, each sample in a
+word's top 24 bits. It runs after the line input's handlers, so it sees what the OS sums, and what `fn` leaves is
+summed. Not called for USB audio or what-you-hear: for the OP-1's own output use `opus_on_post_master`. One handler a
+plugin (a second call replaces the first); register it in `opl_init`; the audio block's rules apply. For example an
+envelope follower that follows whatever the input is: read both sides every block, change nothing.
+
 ## Quick pages
 
 A quick page is a plugin's own page shown in place of the screen, opened from its key handler (for example a scale
@@ -1025,7 +1041,7 @@ int opus_stats(void *buf, unsigned max);
 The core's figures (core 2.28): what the CPU, the memory, the threads and the drawing cost, for the whole OP-1 and
 for every plugin, as one record copied into `buf` (at most `max` bytes). Returns the record's bytes; 0 when none has
 been made yet (ask again a moment later); minus the record's bytes when `max` is too small. Any thread; asking costs a
-copy. Opus's opus.monitor shows these figures over any page while FN is held.
+copy. Opus's opus.monitor shows these figures over any page, turned on and off with FN + the metronome key.
 
 The core makes a fresh record about four times a second while someone asks for one, and none otherwise, so a plugin
 that stops asking stops the cost. The first call after a pause finds the last record made, or none. Every figure "so
@@ -3170,6 +3186,7 @@ Every declaration in `opus_plugin.h`, by name.
 | `opus_on_frame_begin` | [Events](#frames) |
 | `opus_on_frame_top` | [Events](#frames) |
 | `opus_on_frame_under` | [Events](#frames) |
+| `opus_on_input` | [Audio events](#audio-events) |
 | `opus_on_key` | [Events](#keys-and-encoders) |
 | `opus_on_key_after` | [Events](#keys-and-encoders) |
 | `opus_on_key_filter` | [Events](#keys-and-encoders) |
